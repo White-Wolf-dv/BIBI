@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BIBI.Player/BIBI.Player.csproj" />
+  <Project Path="Core/Core.csproj" />
+</Solution>
