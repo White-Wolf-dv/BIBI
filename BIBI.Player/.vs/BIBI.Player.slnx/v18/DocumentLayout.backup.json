@@ -3,12 +3,20 @@
   "WorkspaceRootPath": "D:\\Projects\\BIBI\\BIBI.Player\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{C40C4D06-EE69-4CC4-8F16-DEA21CC18D5E}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{C40C4D06-EE69-4CC4-8F16-DEA21CC18D5E}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\views\\pages\\datapage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\views\\pages\\datapage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{C40C4D06-EE69-4CC4-8F16-DEA21CC18D5E}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{C40C4D06-EE69-4CC4-8F16-DEA21CC18D5E}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\views\\pages\\datapage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\views\\pages\\datapage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\views\\pages\\settingspage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\views\\pages\\settingspage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\views\\windows\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\views\\windows\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     }
   ],
   "DocumentGroupContainers": [
@@ -31,10 +39,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
               "$type": "Bookmark",
@@ -65,28 +69,56 @@
               "Name": "ST:0:0:{0ad07096-bba9-4900-a651-0598d26f6d24}"
             },
             {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "MainWindow.xaml",
-              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\MainWindow.xaml",
-              "RelativeDocumentMoniker": "BIBI.Player\\MainWindow.xaml",
-              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\MainWindow.xaml",
-              "RelativeToolTip": "BIBI.Player\\MainWindow.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2025-10-22T18:23:38.536Z",
+              "Title": "DataPage.xaml.cs",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\DataPage.xaml.cs",
+              "RelativeDocumentMoniker": "BIBI.Player\\Views\\Pages\\DataPage.xaml.cs",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\DataPage.xaml.cs",
+              "RelativeToolTip": "BIBI.Player\\Views\\Pages\\DataPage.xaml.cs",
+              "ViewState": "AgIAAAUAAAAAAAAAAAA0wAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-25T11:49:40.413Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\MainWindow.xaml.cs",
-              "RelativeDocumentMoniker": "BIBI.Player\\MainWindow.xaml.cs",
-              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\MainWindow.xaml.cs",
-              "RelativeToolTip": "BIBI.Player\\MainWindow.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-22T18:23:37.886Z",
+              "Title": "DataPage.xaml",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\DataPage.xaml",
+              "RelativeDocumentMoniker": "BIBI.Player\\Views\\Pages\\DataPage.xaml",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\DataPage.xaml",
+              "RelativeToolTip": "BIBI.Player\\Views\\Pages\\DataPage.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2025-10-25T11:49:34.536Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "SettingsPage.xaml",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\SettingsPage.xaml",
+              "RelativeDocumentMoniker": "BIBI.Player\\Views\\Pages\\SettingsPage.xaml",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Pages\\SettingsPage.xaml",
+              "RelativeToolTip": "BIBI.Player\\Views\\Pages\\SettingsPage.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2025-10-25T11:48:33.567Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Windows\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "BIBI.Player\\Views\\Windows\\MainWindow.xaml",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Windows\\MainWindow.xaml",
+              "RelativeToolTip": "BIBI.Player\\Views\\Windows\\MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2025-10-25T11:48:20.406Z",
               "EditorCaption": ""
             }
           ]

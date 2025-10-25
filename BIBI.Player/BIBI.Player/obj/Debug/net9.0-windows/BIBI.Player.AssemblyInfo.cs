@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BIBI.Player")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7eaf642fa409d2093f9619fb3f1056ff8d3abb5d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba8569fb981e095878f33f9a61ff19d504bce498")]
 [assembly: System.Reflection.AssemblyProductAttribute("BIBI.Player")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BIBI.Player")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

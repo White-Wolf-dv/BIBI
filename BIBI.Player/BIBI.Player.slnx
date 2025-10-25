@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="BIBI.Player/BIBI.Player.csproj" />
+  <Project Path="BIBI.Player/BIBI.Player.csproj" Id="b147ba47-c129-418e-8242-8ce9748d25f2" />
   <Project Path="Core/Core.csproj" />
 </Solution>
