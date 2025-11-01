@@ -1,65 +1,80 @@
 ﻿using BIBI.Player.ViewModels.Windows;
+using Core.Services.Favorites;
 using Wpf.Ui;
 using Wpf.Ui.Abstractions;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
-
-namespace BIBI.Player.Views.Windows
+namespace BIBI.Player.Views.Windows;
+public partial class MainWindow : INavigationWindow
 {
-    public partial class MainWindow : INavigationWindow
+    public MainWindowViewModel ViewModel { get; }
+    private readonly FavoritesService _service;
+
+    public MainWindow(
+        MainWindowViewModel viewModel,
+        INavigationViewPageProvider navigationViewPageProvider,
+        INavigationService navigationService
+    )
     {
-        public MainWindowViewModel ViewModel { get; }
+        _service = new FavoritesService();
+        LoadData();
+        ViewModel = viewModel;
+        DataContext = this;
 
-        public MainWindow(
-            MainWindowViewModel viewModel,
-            INavigationViewPageProvider navigationViewPageProvider,
-            INavigationService navigationService
-        )
-        {
-            ViewModel = viewModel;
-            DataContext = this;
+        SystemThemeWatcher.Watch(this);
 
-            SystemThemeWatcher.Watch(this);
+        InitializeComponent();
+        SetPageService(navigationViewPageProvider);
 
-            InitializeComponent();
-            SetPageService(navigationViewPageProvider);
+        navigationService.SetNavigationControl(RootNavigation);
+    }
 
-            navigationService.SetNavigationControl(RootNavigation);
-        }
+    private void LoadData()
+    {
+        //dgFavorites.ItemsSource = _service.GetAllFavorites();
+    }
 
-        #region INavigationWindow methods
+    private void Add_Click(object sender, RoutedEventArgs e)
+    {
+        //_service.AddFavorite(txtTitle.Text, txtDescription.Text);
+        //LoadData();
+        //txtTitle.Clear();
+        //txtDescription.Clear();
+    }
 
-        public INavigationView GetNavigation() => RootNavigation;
 
-        public bool Navigate(Type pageType) => RootNavigation.Navigate(pageType);
+    #region INavigationWindow methods
 
-        public void SetPageService(INavigationViewPageProvider navigationViewPageProvider) => RootNavigation.SetPageProviderService(navigationViewPageProvider);
+    public INavigationView GetNavigation() => RootNavigation;
 
-        public void ShowWindow() => Show();
+    public bool Navigate(Type pageType) => RootNavigation.Navigate(pageType);
 
-        public void CloseWindow() => Close();
+    public void SetPageService(INavigationViewPageProvider navigationViewPageProvider) => RootNavigation.SetPageProviderService(navigationViewPageProvider);
 
-        #endregion INavigationWindow methods
+    public void ShowWindow() => Show();
 
-        /// <summary>
-        /// Raises the closed event.
-        /// </summary>
-        protected override void OnClosed(EventArgs e)
-        {
-            base.OnClosed(e);
+    public void CloseWindow() => Close();
 
-            // Make sure that closing this window will begin the process of closing the application.
-            Application.Current.Shutdown();
-        }
+    #endregion INavigationWindow methods
 
-        INavigationView INavigationWindow.GetNavigation()
-        {
-            throw new NotImplementedException();
-        }
+    /// <summary>
+    /// Raises the closed event.
+    /// </summary>
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
 
-        public void SetServiceProvider(IServiceProvider serviceProvider)
-        {
-            throw new NotImplementedException();
-        }
+        // Make sure that closing this window will begin the process of closing the application.
+        Application.Current.Shutdown();
+    }
+
+    INavigationView INavigationWindow.GetNavigation()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetServiceProvider(IServiceProvider serviceProvider)
+    {
+        throw new NotImplementedException();
     }
 }

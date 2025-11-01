@@ -6,21 +6,27 @@ namespace BIBI.Player.ViewModels.Windows
     public partial class MainWindowViewModel : ObservableObject
     {
         [ObservableProperty]
-        private string _applicationTitle = "WPF UI - BIBI.Player";
+        private string _applicationTitle = "BIBI Player";
 
         [ObservableProperty]
         private ObservableCollection<object> _menuItems = new()
         {
             new NavigationViewItem()
             {
-                Content = "Home",
+                Content = "خانه",
                 Icon = new SymbolIcon { Symbol = SymbolRegular.Home24 },
                 TargetPageType = typeof(Views.Pages.DashboardPage)
             },
             new NavigationViewItem()
             {
-                Content = "Data",
+                Content = "دیتا",
                 Icon = new SymbolIcon { Symbol = SymbolRegular.DataHistogram24 },
+                TargetPageType = typeof(Views.Pages.DataPage)
+            },
+             new NavigationViewItem()
+            {
+                Content = "fav",
+                Icon = new SymbolIcon { Symbol = SymbolRegular.MusicNote224 },
                 TargetPageType = typeof(Views.Pages.DataPage)
             }
         };

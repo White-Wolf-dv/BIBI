@@ -1,7 +1,20 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "D:\\Projects\\BIBI\\BIBI.Player\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\views\\windows\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\views\\windows\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}|Core\\Core.csproj|d:\\projects\\bibi\\bibi.player\\core\\services\\favorites\\favoriteservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}|Core\\Core.csproj|solutionrelative:core\\services\\favorites\\favoriteservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|d:\\projects\\bibi\\bibi.player\\bibi.player\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B147BA47-C129-418E-8242-8CE9748D25F2}|BIBI.Player\\BIBI.Player.csproj|solutionrelative:bibi.player\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,7 +22,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 12,
           "Children": [
             {
               "$type": "Bookmark",
@@ -54,6 +67,45 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FavoriteService.cs",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\Core\\Services\\Favorites\\FavoriteService.cs",
+              "RelativeDocumentMoniker": "Core\\Services\\Favorites\\FavoriteService.cs",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\Core\\Services\\Favorites\\FavoriteService.cs",
+              "RelativeToolTip": "Core\\Services\\Favorites\\FavoriteService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwgAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-01T18:07:48.555Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Windows\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "BIBI.Player\\Views\\Windows\\MainWindow.xaml.cs",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\Views\\Windows\\MainWindow.xaml.cs",
+              "RelativeToolTip": "BIBI.Player\\Views\\Windows\\MainWindow.xaml.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABIAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-01T18:06:42.243Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "App.xaml.cs",
+              "DocumentMoniker": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\App.xaml.cs",
+              "RelativeDocumentMoniker": "BIBI.Player\\App.xaml.cs",
+              "ToolTip": "D:\\Projects\\BIBI\\BIBI.Player\\BIBI.Player\\App.xaml.cs",
+              "RelativeToolTip": "BIBI.Player\\App.xaml.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-01T18:06:34.667Z",
+              "EditorCaption": ""
             }
           ]
         }
