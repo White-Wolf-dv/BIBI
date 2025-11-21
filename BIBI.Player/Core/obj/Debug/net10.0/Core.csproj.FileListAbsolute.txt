@@ -1,0 +1,13 @@
+D:\Projects\BIBI\BIBI.Player\Core\bin\Debug\net10.0\Core.deps.json
+D:\Projects\BIBI\BIBI.Player\Core\bin\Debug\net10.0\Core.dll
+D:\Projects\BIBI\BIBI.Player\Core\bin\Debug\net10.0\Core.pdb
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.csproj.AssemblyReference.cache
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.AssemblyInfoInputs.cache
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.AssemblyInfo.cs
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.csproj.CoreCompileInputs.cache
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.sourcelink.json
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.dll
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\refint\Core.dll
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\Core.pdb
+D:\Projects\BIBI\BIBI.Player\Core\obj\Debug\net10.0\ref\Core.dll

@@ -5,7 +5,6 @@ public class FavoritesService
 {
 
     private readonly string _connectionString = "Data Source=favorites.db";
-
     public FavoritesService()
     {
         InitializeDatabase();
