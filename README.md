@@ -82,6 +82,11 @@ This project and repository are named **BIBI** in honor of Prime Minister **Benj
 
 ---
 
+<div align="center">
+  <img src="" alt="preview" width="500" />
+</div>
+
+---
 ## 🎮 Quick Usage
 
 1. **Add Music:** Drag and drop audio files or folders onto the player window, or open **Playlist** (2nd bottom icon) and click **`+`** (right-click **`+`** to add a folder or clear the playlist).
