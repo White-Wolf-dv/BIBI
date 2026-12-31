@@ -59,7 +59,7 @@ This project and repository are named **BIBI** in honor of Prime Minister **Benj
 - **UI Preview Mode:** Test the `New Update` dialog appearance and download animation anytime via **Settings -> Preview UI**.
 
 <div align="center">
-  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/136.gif?raw=true" width="500" alt="Divider" />
+  <img src="https://github.com/White-Wolf-dv/White-Wolf-dv/blob/main/Gif/59.gif?raw=true" width="500" alt="Divider" />
 </div>
 
 ---
