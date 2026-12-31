@@ -1,0 +1,79 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Outer frosted light glass shell -->
+    <LinearGradientBrush x:Key="ShellBackgroundBrush" StartPoint="0,0" EndPoint="0.4,1">
+        <GradientStop Color="#EEF0F4FB" Offset="0.0" />
+        <GradientStop Color="#ECE6EDF8" Offset="0.52" />
+        <GradientStop Color="#F0DDE5F4" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Outer purple-to-blue gradient border stroke -->
+    <LinearGradientBrush x:Key="ShellBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#CC7C3AED" Offset="0.0" />
+        <GradientStop Color="#B34F46E5" Offset="0.5" />
+        <GradientStop Color="#CC2563EB" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Inner frosted card for Playlist and Settings -->
+    <SolidColorBrush x:Key="InnerPanelBrush" Color="#C9CFD8EC" />
+    <SolidColorBrush x:Key="InnerPanelBorderBrush" Color="#66FFFFFF" />
+
+    <!-- Top header pill -->
+    <SolidColorBrush x:Key="HeaderPillBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="HeaderPillBorderBrush" Color="#330F172A" />
+
+    <!-- Popups and floating dialogs -->
+    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#F2EEF2F8" />
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#330F172A" />
+
+    <!-- Text hierarchy (WCAG AA compliant on light frosted surfaces) -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#334155" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#475569" />
+    <SolidColorBrush x:Key="TextOnWhiteBarBrush" Color="#0F172A" />
+
+    <!-- Accents -->
+    <SolidColorBrush x:Key="AccentBlueBrush" Color="#1D6FF2" />
+    <SolidColorBrush x:Key="AccentBlueHoverBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentIndigoBrush" Color="#4338CA" />
+    <SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#3730A3" />
+    <SolidColorBrush x:Key="IconNeutralBrush" Color="#1E293B" />
+    <SolidColorBrush x:Key="IconMutedBrush" Color="#475569" />
+
+    <!-- Progress bar & volume slider -->
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#4D475569" />
+    <SolidColorBrush x:Key="ProgressFillBrush" Color="#1D6FF2" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="#4D64748B" />
+    <SolidColorBrush x:Key="VolumeFillBrush" Color="#1D6FF2" />
+
+    <!-- Controls -->
+    <SolidColorBrush x:Key="ToggleTrackOffBrush" Color="#8094A3B8" />
+    <SolidColorBrush x:Key="ToggleTrackOnBrush" Color="#CC2563EB" />
+    <SolidColorBrush x:Key="ToggleThumbOffBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleThumbOnBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CheckboxBorderBrush" Color="#99334155" />
+    <SolidColorBrush x:Key="ScrollbarThumbBrush" Color="#88475569" />
+    <SolidColorBrush x:Key="ListHoverBrush" Color="#180F172A" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#B3FFFFFF" />
+
+    <!-- Album art fallback -->
+    <LinearGradientBrush x:Key="DefaultCoverBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#CBD5E1" Offset="0.0" />
+        <GradientStop Color="#B8C7E8" Offset="0.55" />
+        <GradientStop Color="#C7D2FE" Offset="1.0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DefaultCoverGlyphBrush" Color="#CC1E293B" />
+    <SolidColorBrush x:Key="DefaultCoverRingBrush" Color="#331E293B" />
+
+    <!-- Subtle chip buttons -->
+    <SolidColorBrush x:Key="ChipBackgroundBrush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="ChipHoverBrush" Color="#B3FFFFFF" />
+
+    <!-- Inner specular rim -->
+    <LinearGradientBrush x:Key="GlassHighlightBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#55FFFFFF" Offset="0.0" />
+        <GradientStop Color="#00FFFFFF" Offset="0.32" />
+    </LinearGradientBrush>
+
+</ResourceDictionary>

@@ -1,0 +1,1239 @@
+<Window x:Class="BIBIPlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:BIBIPlayer.Models"
+        Title="BIBI-player"
+        Width="296"
+        Height="396"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="True"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Grid x:Name="RootGrid">
+        <!-- Main rounded glass shell with subtle drop shadow margin -->
+        <Border x:Name="GlassShell"
+                Margin="12,13,12,14"
+                CornerRadius="26"
+                BorderThickness="1.25"
+                BorderBrush="{DynamicResource ShellBorderBrush}"
+                Background="{DynamicResource ShellBackgroundBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18"
+                                  ShadowDepth="4"
+                                  Direction="270"
+                                  Opacity="0.42"
+                                  Color="#000000" />
+            </Border.Effect>
+
+            <Grid>
+                <!-- Subtle frosted grain noise overlay (set in code-behind) -->
+                <Rectangle x:Name="NoiseOverlay"
+                           RadiusX="25"
+                           RadiusY="25"
+                           IsHitTestVisible="False" />
+
+                <!-- Specular glass highlight along top edge -->
+                <Rectangle RadiusX="25"
+                           RadiusY="25"
+                           Fill="{DynamicResource GlassHighlightBrush}"
+                           IsHitTestVisible="False" />
+
+                <!-- 1. MAIN PLAYER VIEW (Frame 1 & 2) -->
+                <Grid x:Name="PlayerView"
+                      Margin="0,18,0,12"
+                      RenderTransformOrigin="0.5,0.5"
+                      Visibility="{Binding IsPlayerView, Converter={StaticResource BoolToVis}}">
+                    <Grid.RenderTransform>
+                        <TranslateTransform Y="0" />
+                    </Grid.RenderTransform>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />      <!-- Album Art -->
+                        <RowDefinition Height="Auto" />   <!-- Time -->
+                        <RowDefinition Height="Auto" />   <!-- Progress Bar -->
+                        <RowDefinition Height="Auto" />   <!-- Title -->
+                        <RowDefinition Height="Auto" />   <!-- Repeat + Controls -->
+                        <RowDefinition Height="Auto" />   <!-- Bottom Toolbar -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Rounded square album art -->
+                    <Grid Grid.Row="0"
+                          Width="180"
+                          Height="180"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Margin="0,4,0,2">
+                        <!-- Subtle ambient shadow under cover -->
+                        <Border CornerRadius="23"
+                                Background="{DynamicResource DefaultCoverBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14"
+                                                  ShadowDepth="3"
+                                                  Opacity="0.32"
+                                                  Color="#000000" />
+                            </Border.Effect>
+                        </Border>
+
+                        <!-- Default vector emblem when track has no embedded cover -->
+                        <Grid IsHitTestVisible="False">
+                            <Ellipse Width="96" Height="96"
+                                     Stroke="{DynamicResource DefaultCoverRingBrush}"
+                                     StrokeThickness="1.2"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                            <Ellipse Width="58" Height="58"
+                                     Stroke="#423B82F6"
+                                     StrokeThickness="1.2"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                            <Path Data="M 10,20 L 10,5 L 24,2 L 24,17 M 10,20 A 3.5,3 0 1 1 6.5,17 A 3.5,3 0 0 1 10,20 M 24,17 A 3.5,3 0 1 1 20.5,14 A 3.5,3 0 0 1 24,17"
+                                  Stroke="{DynamicResource DefaultCoverGlyphBrush}"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Width="40"
+                                  Height="40"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Actual embedded album art with razor-sharp rounded mask -->
+                        <Rectangle RadiusX="23" RadiusY="23">
+                            <Rectangle.Fill>
+                                <ImageBrush ImageSource="{Binding CoverArt}"
+                                            Stretch="UniformToFill" />
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <!-- Hairline inner glass rim on cover -->
+                        <Border CornerRadius="23"
+                                BorderThickness="1"
+                                BorderBrush="#26FFFFFF"
+                                IsHitTestVisible="False" />
+                    </Grid>
+
+                    <!-- Elapsed Time -->
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding CurrentTimeText}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="12.5"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Margin="0,10,0,1">
+                        <TextBlock.ToolTip>
+                            <TextBlock>
+                                <Run Text="{Binding CurrentTimeText, Mode=OneWay}" />
+                                <Run Text=" / " />
+                                <Run Text="{Binding TotalTimeText, Mode=OneWay}" />
+                            </TextBlock>
+                        </TextBlock.ToolTip>
+                    </TextBlock>
+
+                    <!-- Interactive Equalizer Timeline (both live FFT equalizer & seekable timeline) -->
+                    <Grid x:Name="SeekBarHost"
+                          Grid.Row="2"
+                          Width="188"
+                          Height="28"
+                          Margin="0,2,0,3"
+                          Background="Transparent"
+                          Cursor="Hand"
+                          ToolTip="Click or drag to seek"
+                          HorizontalAlignment="Center"
+                          MouseLeftButtonDown="SeekBar_MouseLeftButtonDown"
+                          MouseMove="SeekBar_MouseMove"
+                          MouseLeftButtonUp="SeekBar_MouseLeftButtonUp"
+                          LostMouseCapture="SeekBar_LostMouseCapture">
+                        <UniformGrid x:Name="EqualizerBarsGrid"
+                                     Rows="1"
+                                     VerticalAlignment="Center"
+                                     Height="24"
+                                     IsHitTestVisible="False" />
+                    </Grid>
+
+                    <!-- Track Title -->
+                    <TextBlock Grid.Row="3"
+                               Text="{Binding CurrentTitle}"
+                               ToolTip="{Binding CurrentTitle}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               MaxWidth="228"
+                               TextTrimming="CharacterEllipsis"
+                               HorizontalAlignment="Center"
+                               Margin="0,1,0,0" />
+
+                    <!-- Repeat + Previous / Play-Pause / Next -->
+                    <Grid Grid.Row="4" Margin="0,2,0,8">
+                        <!-- Repeat Icon (top-left above Previous, matching Frame 1) -->
+                        <Button HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="36,0,0,0"
+                                Width="20" Height="20"
+                                Style="{StaticResource IconButtonStyle}"
+                                Command="{Binding CycleRepeatModeCommand}">
+                            <Button.ToolTip>
+                                <TextBlock x:Name="RepeatTooltipText" Text="Repeat: Off" />
+                            </Button.ToolTip>
+                            <Grid Width="13" Height="13">
+                                <Path x:Name="RepeatIconPath"
+                                      Data="M 1.5,6.5 L 1.5,4 A 2,2 0 0 1 3.5,2 L 10.5,2 M 8.8,0.5 L 11,2 L 8.8,3.6 M 11.5,6.5 L 11.5,9 A 2,2 0 0 1 9.5,11 L 2.5,11 M 4.2,9.4 L 2,11 L 4.2,12.5"
+                                      StrokeThickness="1.25"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Stroke" Value="{DynamicResource IconMutedBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RepeatMode}" Value="{x:Static models:RepeatMode.All}">
+                                                    <Setter Property="Stroke" Value="{DynamicResource AccentBlueBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding RepeatMode}" Value="{x:Static models:RepeatMode.One}">
+                                                    <Setter Property="Stroke" Value="{DynamicResource AccentBlueBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <TextBlock Text="1"
+                                           FontSize="7"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBlueBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="0,-0.5,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RepeatMode}" Value="{x:Static models:RepeatMode.One}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Button>
+
+                        <!-- Centered Transport Buttons -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="0,15,0,0">
+                            <!-- Previous (<< outlined neon blue) -->
+                            <Button Width="36" Height="28"
+                                    ToolTip="Previous Track"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Command="{Binding PreviousTrackCommand}">
+                                <Path Data="M 13,2 L 13,14 L 5,8 Z M 22,2 L 22,14 L 14,8 Z"
+                                      Stroke="{DynamicResource AccentBlueBrush}"
+                                      StrokeThickness="1.65"
+                                      StrokeLineJoin="Round"
+                                      Fill="Transparent"
+                                      Width="23" Height="15"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <!-- Play / Pause (outlined white) -->
+                            <Button Width="38" Height="32"
+                                    Margin="18,0"
+                                    ToolTip="Play / Pause"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Command="{Binding TogglePlayPauseCommand}">
+                                <Grid Width="20" Height="20">
+                                    <Path Data="M 4,2 L 17,10 L 4,18 Z"
+                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                          StrokeThickness="1.85"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Stretch="Uniform">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                    <Path Data="M 4,2 L 8,2 L 8,18 L 4,18 Z M 12,2 L 16,2 L 16,18 L 12,18 Z"
+                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Stretch="Uniform">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                </Grid>
+                            </Button>
+
+                            <!-- Next (>> outlined neon blue) -->
+                            <Button Width="36" Height="28"
+                                    ToolTip="Next Track"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Command="{Binding NextTrackCommand}">
+                                <Path Data="M 2,2 L 10,8 L 2,14 Z M 11,2 L 19,8 L 11,14 Z"
+                                      Stroke="{DynamicResource AccentBlueBrush}"
+                                      StrokeThickness="1.65"
+                                      StrokeLineJoin="Round"
+                                      Fill="Transparent"
+                                      Width="23" Height="15"
+                                      Stretch="Uniform" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Bottom 5-Icon Toolbar (exact Frame 1 order) -->
+                    <Grid Grid.Row="5" Margin="14,0,10,0" Height="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="1.25*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 1. Settings (3 sliders icon with crisp hollow knobs) -->
+                        <Button Grid.Column="0"
+                                Width="30" Height="26"
+                                ToolTip="Settings"
+                                AutomationProperties.Name="Settings"
+                                Style="{StaticResource IconButtonStyle}"
+                                Command="{Binding ShowSettingsCommand}">
+                            <Canvas Width="18" Height="16">
+                                <!-- Row 1 -->
+                                <Line X1="1" Y1="3" X2="9.5" Y2="3" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Ellipse Canvas.Left="9.5" Canvas.Top="1" Width="4" Height="4" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.3" />
+                                <Line X1="13.5" Y1="3" X2="17" Y2="3" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <!-- Row 2 -->
+                                <Line X1="1" Y1="8" X2="3.5" Y2="8" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Ellipse Canvas.Left="3.5" Canvas.Top="6" Width="4" Height="4" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.3" />
+                                <Line X1="7.5" Y1="8" X2="17" Y2="8" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <!-- Row 3 -->
+                                <Line X1="1" Y1="13" X2="11" Y2="13" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Ellipse Canvas.Left="11" Canvas.Top="11" Width="4" Height="4" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.3" />
+                                <Line X1="15" Y1="13" X2="17" Y2="13" Stroke="{DynamicResource IconNeutralBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Button>
+
+                        <!-- 2. Playlist Icon (blue music note + list lines) -->
+                        <Button Grid.Column="1"
+                                Width="30" Height="26"
+                                ToolTip="Playlist"
+                                AutomationProperties.Name="Playlist"
+                                Style="{StaticResource IconButtonStyle}"
+                                Command="{Binding ShowPlaylistCommand}">
+                            <Path Data="M 1,3 L 11,3 M 1,7 L 8,7 M 1,11 L 6,11 M 12,11 L 12,3 L 16,2 L 16,10 M 12,11 A 2,1.6 0 1 1 8.5,11 A 2,1.6 0 0 1 12,11 M 16,10 A 2,1.6 0 1 1 12.5,10 A 2,1.6 0 0 1 16,10"
+                                  Stroke="{DynamicResource AccentBlueBrush}"
+                                  StrokeThickness="1.35"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Width="18" Height="16"
+                                  Stretch="Uniform" />
+                        </Button>
+
+                        <!-- 3. Audio Output Selector Icon (blue speaker cabinet) -->
+                        <Button x:Name="DevicesButton"
+                                Grid.Column="2"
+                                Width="30" Height="26"
+                                ToolTip="Audio Outputs (Multi-select)"
+                                AutomationProperties.Name="Audio Outputs"
+                                Style="{StaticResource IconButtonStyle}"
+                                PreviewMouseLeftButtonDown="DevicesButton_PreviewMouseLeftButtonDown"
+                                Click="DevicesButton_Click">
+                            <Grid Width="15" Height="17">
+                                <Border CornerRadius="2.5"
+                                        BorderThickness="1.4"
+                                        BorderBrush="{DynamicResource AccentBlueBrush}"
+                                        Width="12" Height="16"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Ellipse Width="3" Height="3"
+                                                 Fill="{DynamicResource AccentBlueBrush}"
+                                                 Margin="0,0,0,2" />
+                                        <Ellipse Width="6" Height="6"
+                                                 Stroke="{DynamicResource AccentBlueBrush}"
+                                                 StrokeThickness="1.35" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <!-- 4. Volume Icon (speaker + waves) -->
+                        <Button x:Name="VolumeButton"
+                                Grid.Column="3"
+                                Width="30" Height="26"
+                                ToolTip="{Binding VolumePercentText}"
+                                AutomationProperties.Name="Volume"
+                                Style="{StaticResource IconButtonStyle}"
+                                PreviewMouseLeftButtonDown="VolumeButton_PreviewMouseLeftButtonDown"
+                                Click="VolumeButton_Click"
+                                MouseWheel="Volume_MouseWheel">
+                            <Grid Width="18" Height="16">
+                                <!-- Normal volume waves -->
+                                <Path Data="M 1,6 L 4,6 L 8,2.5 L 8,13.5 L 4,10 L 1,10 Z M 11,5.2 A 4,4 0 0 1 11,10.8 M 13.3,3 A 7,7 0 0 1 13.3,13"
+                                      Stroke="{DynamicResource IconNeutralBrush}"
+                                      StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <!-- Muted icon -->
+                                <Path Data="M 1,6 L 4,6 L 8,2.5 L 8,13.5 L 4,10 L 1,10 Z M 11,5.5 L 16,10.5 M 16,5.5 L 11,10.5"
+                                      Stroke="#F87171"
+                                      StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                            </Grid>
+                        </Button>
+
+                        <!-- 5. Bluetooth Device Battery Indicator (live icon + % + popup on click) -->
+                        <Button x:Name="BatteryButton"
+                                Grid.Column="4"
+                                Padding="2,2"
+                                Height="26"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                ToolTip="{Binding BatteryTooltip}"
+                                AutomationProperties.Name="Bluetooth Battery"
+                                Style="{StaticResource IconButtonStyle}"
+                                PreviewMouseLeftButtonDown="BatteryButton_PreviewMouseLeftButtonDown"
+                                Click="BatteryButton_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="BatteryOutline"
+                                        Width="16" Height="10"
+                                        CornerRadius="2"
+                                        BorderThickness="1.3"
+                                        BorderBrush="#94A3B8"
+                                        Padding="1.2">
+                                    <Grid>
+                                        <Border x:Name="BatteryFill"
+                                                Background="#22C55E"
+                                                CornerRadius="0.9"
+                                                HorizontalAlignment="Left"
+                                                Width="0"
+                                                Opacity="0.88" />
+                                        <Path x:Name="BatteryBolt"
+                                              Data="M 3.5,0 L 0.5,4.2 L 2.8,4.2 L 2,7.5 L 5.5,3 L 3.1,3 Z"
+                                              Fill="White"
+                                              Width="4.5" Height="6.5"
+                                              Stretch="Uniform"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Visibility="Collapsed" />
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="BatteryTip"
+                                        Width="1.8" Height="4.2"
+                                        CornerRadius="0,1,1,0"
+                                        Background="#94A3B8"
+                                        Margin="0.7,0,0,0"
+                                        VerticalAlignment="Center" />
+                                <TextBlock x:Name="BatteryPercentLabel"
+                                           Text="{Binding BatteryPercentText}"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           FontSize="9"
+                                           FontWeight="SemiBold"
+                                           Margin="3,0,0,0"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding BatteryHasBattery}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+
+                <!-- 2. PLAYLIST VIEW (Frame 3) -->
+                <Grid x:Name="PlaylistView"
+                      Margin="0,18,0,16"
+                      RenderTransformOrigin="0.5,0.5"
+                      Visibility="{Binding IsPlaylistView, Converter={StaticResource BoolToVis}}">
+                    <Grid.RenderTransform>
+                        <TranslateTransform Y="0" />
+                    </Grid.RenderTransform>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Sub-header pill: Playlist -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource HeaderPillBrush}"
+                            BorderBrush="{DynamicResource HeaderPillBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,2"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,8">
+                        <TextBlock Text="Playlist"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold" />
+                    </Border>
+
+                    <!-- Inner translucent slate-indigo card -->
+                    <Border Grid.Row="1"
+                            Margin="20,0,20,0"
+                            CornerRadius="22"
+                            Background="{DynamicResource InnerPanelBrush}"
+                            BorderBrush="{DynamicResource InnerPanelBorderBrush}"
+                            BorderThickness="1">
+                        <Grid Margin="10,10,8,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Top bar: Back arrow & subtle Clear menu -->
+                            <Grid Grid.Row="0">
+                                <Button HorizontalAlignment="Left"
+                                        Width="24" Height="24"
+                                        ToolTip="Back to Player"
+                                        AutomationProperties.Name="Back from Playlist"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Command="{Binding ShowPlayerCommand}">
+                                    <Grid Width="18" Height="18">
+                                        <Ellipse Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.25" />
+                                        <Path Data="M 10,5.5 L 6.5,9 L 10,12.5 M 6.8,9 L 12,9"
+                                              Stroke="{DynamicResource TextPrimaryBrush}"
+                                              StrokeThickness="1.3"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                    </Grid>
+                                </Button>
+
+                                <Button HorizontalAlignment="Right"
+                                        Width="22" Height="22"
+                                        ToolTip="Clear Playlist"
+                                        Opacity="0.6"
+                                        Command="{Binding ClearPlaylistCommand}"
+                                        x:Name="ClearPlaylistBtn">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPlaylistEmpty}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <Path Data="M 3,4 L 13,4 M 5.5,4 L 6,2.2 L 10,2.2 L 10.5,4 M 4.5,4 L 5,13 L 11,13 L 11.5,4"
+                                          Stroke="{DynamicResource TextSecondaryBrush}"
+                                          StrokeThickness="1.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Width="12" Height="12"
+                                          Stretch="Uniform" />
+                                </Button>
+                            </Grid>
+
+                            <!-- Scrollable track list -->
+                            <Grid Grid.Row="1" Margin="0,6,0,8">
+                                <!-- Empty hint -->
+                                <StackPanel VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            Visibility="{Binding IsPlaylistEmpty, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="No tracks yet"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               Opacity="0.85" />
+                                    <TextBlock Text="Drop audio files or click +"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="10.5"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ScrollViewer.Resources>
+                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBarStyle}" />
+                                    </ScrollViewer.Resources>
+                                    <ItemsControl ItemsSource="{Binding Playlist}" Margin="0,2,8,2">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type models:PlaylistItem}">
+                                                <Border x:Name="RowBorder"
+                                                        Background="Transparent"
+                                                        CornerRadius="8"
+                                                        Padding="10,5"
+                                                        Margin="0,1"
+                                                        Cursor="Hand"
+                                                        MouseLeftButtonUp="PlaylistItem_Click">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding DisplayTitle}"
+                                                                   ToolTip="{Binding DisplayTitle}"
+                                                                   FontSize="10.5"
+                                                                   HorizontalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Margin="12,0,12,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                                                    <Setter Property="FontWeight" Value="Medium" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBlueBrush}" />
+                                                                            <Setter Property="FontWeight" Value="Bold" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <Button x:Name="RemoveBtn"
+                                                                HorizontalAlignment="Right"
+                                                                VerticalAlignment="Center"
+                                                                Width="15" Height="15"
+                                                                Opacity="0"
+                                                                ToolTip="Remove"
+                                                                Style="{StaticResource IconButtonStyle}"
+                                                                Command="{Binding DataContext.RemoveTrackCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Path Data="M 2,2 L 8,8 M 8,2 L 2,8"
+                                                                  Stroke="{DynamicResource TextSecondaryBrush}"
+                                                                  StrokeThickness="1.3"
+                                                                  StrokeStartLineCap="Round"
+                                                                  StrokeEndLineCap="Round"
+                                                                  Width="7" Height="7"
+                                                                  Stretch="Uniform" />
+                                                        </Button>
+                                                    </Grid>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource ListHoverBrush}" />
+                                                        <Setter TargetName="RemoveBtn" Property="Opacity" Value="0.85" />
+                                                    </Trigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+
+                            <!-- Bottom circular + Add button (right-click for Folder / Clear) -->
+                            <Button Grid.Row="2"
+                                    HorizontalAlignment="Center"
+                                    Width="28" Height="28"
+                                    ToolTip="Add music files (Right-click for folder)"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Command="{Binding RequestAddFilesCommand}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Add audio files..." Command="{Binding RequestAddFilesCommand}" />
+                                        <MenuItem Header="Add folder..." Command="{Binding RequestAddFolderCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="Clear playlist" Command="{Binding ClearPlaylistCommand}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <Grid Width="22" Height="22">
+                                    <Ellipse Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.5" />
+                                    <Path Data="M 11,6.5 L 11,15.5 M 6.5,11 L 15.5,11"
+                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                          StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" />
+                                </Grid>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 3. SETTINGS VIEW (Frame 4) -->
+                <Grid x:Name="SettingsView"
+                      Margin="0,18,0,16"
+                      RenderTransformOrigin="0.5,0.5"
+                      Visibility="{Binding IsSettingsView, Converter={StaticResource BoolToVis}}">
+                    <Grid.RenderTransform>
+                        <TranslateTransform Y="0" />
+                    </Grid.RenderTransform>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Sub-header pill: Settings -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource HeaderPillBrush}"
+                            BorderBrush="{DynamicResource HeaderPillBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,2"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,8">
+                        <TextBlock Text="Settings"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold" />
+                    </Border>
+
+                    <!-- Inner translucent slate-indigo card -->
+                    <Border Grid.Row="1"
+                            Margin="20,0,20,0"
+                            CornerRadius="22"
+                            Background="{DynamicResource InnerPanelBrush}"
+                            BorderBrush="{DynamicResource InnerPanelBorderBrush}"
+                            BorderThickness="1">
+                        <Grid Margin="14,10,14,14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Back button & version badge -->
+                            <Grid Grid.Row="0" Margin="-4,0,0,10">
+                                <Button HorizontalAlignment="Left"
+                                        Width="24" Height="24"
+                                        ToolTip="Back to Player"
+                                        AutomationProperties.Name="Back from Playlist"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Command="{Binding ShowPlayerCommand}">
+                                    <Grid Width="18" Height="18">
+                                        <Ellipse Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.25" />
+                                        <Path Data="M 10,5.5 L 6.5,9 L 10,12.5 M 6.8,9 L 12,9"
+                                              Stroke="{DynamicResource TextPrimaryBrush}"
+                                              StrokeThickness="1.3"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                    </Grid>
+                                </Button>
+                                <TextBlock Text="{Binding CurrentVersionText}"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           FontSize="9.5"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Core settings rows matching Frame 4 -->
+                            <StackPanel Grid.Row="1">
+                                <!-- Shortcut row (Alt + M keycaps) -->
+                                <Grid Margin="2,2,0,12">
+                                    <TextBlock Text="Shortcut"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <Button HorizontalAlignment="Right"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            ToolTip="Click to record a new global shortcut"
+                                            Command="{Binding StartHotkeyRecordingCommand}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <ContentPresenter />
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Grid>
+                                            <!-- Normal keycap chips -->
+                                            <ItemsControl ItemsSource="{Binding HotkeyParts}">
+                                                <ItemsControl.Style>
+                                                    <Style TargetType="ItemsControl">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsRecordingHotkey}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ItemsControl.Style>
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock x:Name="PlusSep"
+                                                                       Text="+"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"
+                                                                       Margin="4,0"
+                                                                       VerticalAlignment="Center" />
+                                                            <Border Background="{DynamicResource AccentBlueBrush}"
+                                                                    CornerRadius="5"
+                                                                    Padding="7,3">
+                                                                <TextBlock Text="{Binding}"
+                                                                           Foreground="#FFFFFF"
+                                                                           FontSize="10.5"
+                                                                           FontWeight="Bold" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <DataTemplate.Triggers>
+                                                            <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                                <Setter TargetName="PlusSep" Property="Visibility" Value="Collapsed" />
+                                                            </Trigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                                <ItemsControl.AlternationCount>8</ItemsControl.AlternationCount>
+                                            </ItemsControl>
+
+                                            <!-- Recording badge -->
+                                            <Border Background="{DynamicResource AccentBlueBrush}"
+                                                    CornerRadius="5"
+                                                    Padding="8,3">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsRecordingHotkey}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="Press keys…"
+                                                           Foreground="#FFFFFF"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Theme Mode row -->
+                                <Grid Margin="2,0,0,12">
+                                    <TextBlock Text="Theme Mode"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <CheckBox HorizontalAlignment="Right"
+                                              ToolTip="Switch between Dark and Light glass themes"
+                                              AutomationProperties.Name="Theme Mode"
+                                              Style="{StaticResource PillToggleStyle}"
+                                              IsChecked="{Binding IsLightTheme}" />
+                                </Grid>
+
+                                <!-- Auto Update row -->
+                                <Grid Margin="2,0,0,10">
+                                    <TextBlock Text="Auto update"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <CheckBox HorizontalAlignment="Right"
+                                              ToolTip="Automatically check GitHub Releases on startup"
+                                              Style="{StaticResource PillToggleStyle}"
+                                              IsChecked="{Binding AutoUpdateEnabled}" />
+                                </Grid>
+
+                                <!-- Compact GitHub Repo & Update Check/Preview controls -->
+                                <Border Background="{DynamicResource InputBackgroundBrush}"
+                                        CornerRadius="7"
+                                        Padding="7,4"
+                                        Margin="0,2,0,6">
+                                    <Grid>
+                                        <TextBox Text="{Binding UpdateRepository, UpdateSourceTrigger=PropertyChanged}"
+                                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                                 CaretBrush="{DynamicResource AccentBlueBrush}"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 FontSize="10"
+                                                 VerticalContentAlignment="Center"
+                                                 ToolTip="GitHub repo for updates (e.g. owner/BIBI-player)" />
+                                        <TextBlock Text="White-Wolf-dv/BIBI"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   FontSize="9.5"
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center"
+                                                   Margin="2,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding UpdateRepository}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Check"
+                                            Style="{StaticResource SubtleChipButtonStyle}"
+                                            Command="{Binding CheckUpdatesNowCommand}"
+                                            Margin="0,0,6,0" />
+                                    <Button Content="Preview UI"
+                                            ToolTip="Preview the New Update dialog"
+                                            AutomationProperties.Name="Preview UI"
+                                            Style="{StaticResource SubtleChipButtonStyle}"
+                                            Command="{Binding PreviewUpdateDialogCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Transient status feedback -->
+                            <TextBlock Grid.Row="2"
+                                       Text="{Binding StatusMessage}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontSize="9.5"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,4,0,6" />
+
+                            <!-- Bottom Power / Quit Button -->
+                            <Button Grid.Row="3"
+                                    HorizontalAlignment="Center"
+                                    Width="34" Height="34"
+                                    ToolTip="Quit BIBI-player"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Command="{Binding QuitCommand}">
+                                <Path Data="M 10,2 L 10,9.5 M 5.5,4.2 A 6.8,6.8 0 1 0 14.5,4.2"
+                                      Stroke="{DynamicResource TextPrimaryBrush}"
+                                      StrokeThickness="1.75"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="22" Height="22"
+                                      Stretch="Uniform" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Floating top pill label straddling the outer top border (BIBI-player) -->
+        <Border x:Name="HeaderPill"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Center"
+                Margin="0,3.5,0,0"
+                CornerRadius="8"
+                Padding="12,1.5"
+                Background="{DynamicResource HeaderPillBrush}"
+                BorderBrush="{DynamicResource HeaderPillBorderBrush}"
+                BorderThickness="1"
+                ToolTip="Right-click for Minimize / Exit"
+                AutomationProperties.Name="BIBI-player Header">
+            <Border.ContextMenu>
+                <ContextMenu x:Name="HeaderContextMenu"
+                             MinWidth="136"
+                             Opened="HeaderContextMenu_Opened">
+                    <MenuItem x:Name="AlwaysOnTopMenuItem"
+                              Header="Always on top"
+                              Click="AlwaysOnTopMenuItem_Click">
+                        <MenuItem.Template>
+                            <ControlTemplate TargetType="MenuItem">
+                                <Border x:Name="Bd"
+                                        Background="Transparent"
+                                        CornerRadius="7"
+                                        Padding="10,6"
+                                        Cursor="Hand">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter ContentSource="Header"
+                                                          RecognizesAccessKey="False"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,10,0" />
+                                        <Border x:Name="CheckBadge"
+                                                Grid.Column="1"
+                                                Width="14"
+                                                Height="14"
+                                                CornerRadius="4"
+                                                BorderThickness="1.2"
+                                                BorderBrush="{DynamicResource CheckboxBorderBrush}"
+                                                Background="Transparent"
+                                                VerticalAlignment="Center">
+                                            <Path x:Name="CheckGlyph"
+                                                  Data="M 2,6.2 L 5,9.2 L 10.2,3.2"
+                                                  Stroke="White"
+                                                  StrokeThickness="1.8"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Margin="1.8"
+                                                  Visibility="Collapsed" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="CheckBadge" Property="Background" Value="{DynamicResource AccentBlueBrush}" />
+                                        <Setter TargetName="CheckBadge" Property="BorderBrush" Value="{DynamicResource AccentBlueBrush}" />
+                                        <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBlueBrush}" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter TargetName="CheckBadge" Property="BorderBrush" Value="#CCFFFFFF" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </MenuItem.Template>
+                    </MenuItem>
+                    <MenuItem Header="Minimize" Click="MinimizeMenuItem_Click" />
+                    <Separator />
+                    <MenuItem Header="Exit" Click="ExitMenuItem_Click" />
+                </ContextMenu>
+            </Border.ContextMenu>
+            <TextBlock Text="BIBI-player"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="10.5"
+                       FontWeight="SemiBold" />
+        </Border>
+
+        <!-- Audio Output Multi-Select Popup (Frame 2) -->
+        <Popup x:Name="DevicesPopup"
+               IsOpen="{Binding IsDevicesPopupOpen, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=DevicesButton}"
+               Placement="Bottom"
+               HorizontalOffset="-72"
+               VerticalOffset="4"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               StaysOpen="False"
+               Closed="DevicesPopup_Closed">
+            <Border Background="{DynamicResource PopupBackgroundBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="10,9"
+                    MinWidth="158"
+                    MaxWidth="210"
+                    MaxHeight="185"
+                    Margin="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.45" Color="#000000" />
+                </Border.Effect>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBarStyle}" />
+                    </ScrollViewer.Resources>
+                    <ItemsControl ItemsSource="{Binding AudioDevices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:AudioDeviceItem}">
+                                <CheckBox Style="{StaticResource DeviceCheckBoxStyle}"
+                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          ToolTip="{Binding FullName}"
+                                          Content="{Binding Name}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Popup>
+
+        <!-- Vertical Volume Slider Popup (Frame 2) -->
+        <Popup x:Name="VolumePopup"
+               IsOpen="{Binding IsVolumePopupOpen, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=VolumeButton}"
+               Placement="Bottom"
+               HorizontalOffset="-6"
+               VerticalOffset="4"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               StaysOpen="False"
+               Closed="VolumePopup_Closed">
+            <Border Background="Transparent"
+                    Padding="8"
+                    MouseWheel="Volume_MouseWheel">
+                <StackPanel HorizontalAlignment="Center">
+                    <!-- Floating blue pill vertical volume track -->
+                    <Grid x:Name="VolumeTrackHost"
+                          Width="20"
+                          Height="88"
+                          Cursor="Hand"
+                          ToolTip="{Binding VolumePercentText}"
+                          MouseLeftButtonDown="VolumeTrack_MouseLeftButtonDown"
+                          MouseMove="VolumeTrack_MouseMove"
+                          MouseLeftButtonUp="VolumeTrack_MouseLeftButtonUp"
+                          LostMouseCapture="VolumeTrack_LostMouseCapture">
+                        <Border CornerRadius="10"
+                                Background="{DynamicResource VolumeTrackBrush}"
+                                BorderBrush="#26FFFFFF"
+                                BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.4" Color="#000000" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="VolumeFillBar"
+                                CornerRadius="10"
+                                Background="{DynamicResource VolumeFillBrush}"
+                                VerticalAlignment="Bottom"
+                                Height="66" />
+                    </Grid>
+
+                    <!-- Speaker icon below slider (click to mute/unmute) -->
+                    <Button Margin="0,7,0,0"
+                            Width="24" Height="22"
+                            ToolTip="Mute / Unmute"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding ToggleMuteCommand}">
+                        <Path Data="M 1,6 L 4,6 L 8,2.5 L 8,13.5 L 4,10 L 1,10 Z M 11,5.2 A 4,4 0 0 1 11,10.8 M 13.3,3 A 7,7 0 0 1 13.3,13"
+                              Stroke="{DynamicResource IconNeutralBrush}"
+                              StrokeThickness="1.35"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Width="16" Height="15"
+                              Stretch="Uniform" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <!-- Bluetooth Device Battery Popup -->
+        <Popup x:Name="BatteryPopup"
+               IsOpen="{Binding IsBatteryPopupOpen, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=BatteryButton}"
+               Placement="Bottom"
+               HorizontalOffset="-128"
+               VerticalOffset="4"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               StaysOpen="False"
+               Closed="BatteryPopup_Closed">
+            <Border Background="{DynamicResource PopupBackgroundBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="12,10"
+                    MinWidth="172"
+                    MaxWidth="230"
+                    Margin="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.45" Color="#000000" />
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="Bluetooth Battery"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+
+                    <TextBlock Text="No connected BT battery"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10.5"
+                               Visibility="{Binding HasNoBatteryDevices, Converter={StaticResource BoolToVis}}" />
+
+                    <ItemsControl ItemsSource="{Binding BatteryDevices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:BatteryDeviceItem}">
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               ToolTip="{Binding Name}"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontSize="11.5"
+                                               FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,10,0"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <Border Width="18" Height="10"
+                                                CornerRadius="2"
+                                                BorderThickness="1.25"
+                                                BorderBrush="{Binding AccentBrush}"
+                                                Padding="1.2">
+                                            <Border Background="{Binding AccentBrush}"
+                                                    CornerRadius="0.9"
+                                                    HorizontalAlignment="Left"
+                                                    Width="{Binding BarWidth}"
+                                                    Opacity="0.9" />
+                                        </Border>
+                                        <Border Width="1.8" Height="4.2"
+                                                CornerRadius="0,1,1,0"
+                                                Background="{Binding AccentBrush}"
+                                                Margin="0.7,0,0,0"
+                                                VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding PercentText}"
+                                               Foreground="{Binding AccentBrush}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+    </Grid>
+</Window>
