@@ -83,7 +83,7 @@ This project and repository are named **BIBI** in honor of Prime Minister **Benj
 ---
 
 <div align="center">
-  <img src="https://github.com/White-Wolf-dv/BIBI/blob/main/Screenshot.png"  width="500" />
+  <img src="https://github.com/White-Wolf-dv/BIBI/blob/main/Screenshot.png"  width="250" />
 </div>
 
 ---
