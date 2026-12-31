@@ -64,37 +64,6 @@ This project and repository are named **BIBI** in honor of Prime Minister **Benj
 
 ---
 
-## 📸 Screenshots
-
-> _Note: Place captured screenshots in the `doc/` directory to populate the preview grid below._
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <img src="doc/player-dark.png" width="280" alt="Main Player (Dark Glass)" /><br />
-        <sub><strong>Player & Live Equalizer Timeline (Dark)</strong></sub>
-      </td>
-      <td align="center">
-        <img src="doc/player-light.png" width="280" alt="Main Player (Light Glass)" /><br />
-        <sub><strong>Player & Controls (Light Glass)</strong></sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center">
-        <img src="doc/outputs-volume.png" width="280" alt="Multi-Output & Volume Popups" /><br />
-        <sub><strong>Multi-Output Selector & Volume Slider</strong></sub>
-      </td>
-      <td align="center">
-        <img src="doc/playlist-settings.png" width="280" alt="Playlist & Settings Views" /><br />
-        <sub><strong>Playlist, Settings & Update Dialog</strong></sub>
-      </td>
-    </tr>
-  </table>
-</div>
-
----
-
 ## 📦 Requirements & Installation
 
 | Requirement | Details |
